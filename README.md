@@ -1,23 +1,34 @@
 <p align="center">
-  <img src="tozato-ai-core-banner.gif" alt="Tozato AI Core: ENGENHARIA 4.0 E INTELIGÊNCIA ARTIFICIAL" width="100%">
+  <img src="tozato-ai-core-banner.gif" alt="Tozato AI Core — Engenharia 4.0 e Inteligência Artificial" title="Tozato AI Core — Engenharia 4.0 e Inteligência Artificial" width="100%">
 </p>
 
-Hub Profissional de Engenharia de Software, QA Automotivo/Industrial, Governança de Dados e Inteligência Artificial Local.
+<p align="center">
+  Hub Profissional de Engenharia de Software, QA Automotivo/Industrial, Governança de Dados e Inteligência Artificial Local.
+</p>
 
 <p align="center">
-  <!-- MÁXIMO IMPACTO PROFISSIONAL & ENGAJAMENTO DE GOVERNANÇA -->
-  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/commits/main"><img src="https://img.shields.io/github/last-commit/Rafael-TOZATO/tozato-ai-core?style=for-the-badge&logo=git&color=brightgreen" alt="Last Commit"></a>
-  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/stargazers"><img src="https://img.shields.io/github/stars/Rafael-TOZATO/tozato-ai-core?style=for-the-badge&logo=github&color=gold" alt="GitHub Stars"></a>
-  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/network/members"><img src="https://img.shields.io/github/forks/Rafael-TOZATO/tozato-ai-core?style=for-the-badge&logo=github&color=blue" alt="GitHub Forks"></a>
-  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/security"><img src="https://img.shields.io/badge/Secret_Protection-Enabled-2E8B57?style=for-the-badge&logo=github&logoColor=white" alt="Secret Protection Enabled"></a>
-  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/nextjs-ci.yml"><img src="https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/nextjs-ci.yml/badge.svg" alt="Quality Gate"></a>
-  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/codeql.yml"><img src="https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
+  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/commits/main">
+    <img src="https://img.shields.io/github/last-commit/Rafael-TOZATO/tozato-ai-core?style=for-the-badge&logo=git&logoColor=white&color=2E8B57" alt="Último Commit">
+  </a>
+  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/nextjs-ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/tozato-ai-core/nextjs-ci.yml?branch=main&label=Quality%20Gate&style=for-the-badge&logo=githubactions&logoColor=white" alt="Quality Gate">
+  </a>
+  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/codeql.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/tozato-ai-core/codeql.yml?branch=main&label=CodeQL&style=for-the-badge&logo=github&logoColor=white" alt="CodeQL">
+  </a>
+  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/security">
+    <img src="https://img.shields.io/badge/Secret%20Protection-Ativo-2E8B57?style=for-the-badge&logo=github&logoColor=white" alt="Secret Protection Ativo">
+  </a>
   <br>
-  <!-- STACK ARQUITETURAL CORE -->
-  <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-16.4.5-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js"></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"></a>
-  <a href="https://ollama.com/"><img src="https://img.shields.io/badge/Ollama-Offline_Inference-FF6F61?style=for-the-badge&logo=ollama&logoColor=white" alt="Ollama"></a>
-  <a href="https://github.com/Rafael-TOZATO"><img src="https://img.shields.io/badge/QA_%26_Automation-Quality_Gate-2E8B57?style=for-the-badge&logo=githubactions&logoColor=white" alt="QA Automation"></a>
+  <a href="https://nextjs.org/">
+    <img src="https://img.shields.io/badge/Next.js-16.4.5-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16.4.5">
+  </a>
+  <a href="https://www.typescriptlang.org/">
+    <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9">
+  </a>
+  <a href="https://ollama.com/">
+    <img src="https://img.shields.io/badge/Ollama-Local%20AI-FF6F61?style=for-the-badge&logo=ollama&logoColor=white" alt="Ollama Local AI">
+  </a>
 </p>
 
 ## 📌 Visão Geral & Arquitetura
