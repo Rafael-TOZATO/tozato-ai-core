@@ -7,8 +7,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/commits/main">
-    <img src="https://img.shields.io/github/last-commit/Rafael-TOZATO/tozato-ai-core?style=for-the-badge&logo=git&logoColor=white&color=2E8B57" alt="Último Commit">
+  <a href="https://nextjs.org/">
+    <img src="https://img.shields.io/badge/Next.js-16.4.5-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16.4.5">
+  </a>
+  <a href="https://www.typescriptlang.org/">
+    <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9">
+  </a>
+  <a href="https://ollama.com/">
+    <img src="https://img.shields.io/badge/Ollama-Local%20AI-FF6F61?style=for-the-badge&logo=ollama&logoColor=white" alt="Ollama Local AI">
   </a>
   <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/nextjs-ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/tozato-ai-core/nextjs-ci.yml?branch=main&label=Quality%20Gate&style=for-the-badge&logo=githubactions&logoColor=white" alt="Quality Gate">
@@ -19,15 +25,11 @@
   <a href="https://github.com/Rafael-TOZATO/tozato-ai-core/security">
     <img src="https://img.shields.io/badge/Secret%20Protection-Ativo-2E8B57?style=for-the-badge&logo=github&logoColor=white" alt="Secret Protection Ativo">
   </a>
-  <br>
-  <a href="https://nextjs.org/">
-    <img src="https://img.shields.io/badge/Next.js-16.4.5-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16.4.5">
-  </a>
-  <a href="https://www.typescriptlang.org/">
-    <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.9">
-  </a>
-  <a href="https://ollama.com/">
-    <img src="https://img.shields.io/badge/Ollama-Local%20AI-FF6F61?style=for-the-badge&logo=ollama&logoColor=white" alt="Ollama Local AI">
+</p>
+
+<p align="center">
+  <a href="https://tozato-ai-core.vercel.app/">
+    <img src="https://img.shields.io/badge/Acessar%20Aplicativo-Tozato%20AI%20Core-0F172A?style=for-the-badge&logo=vercel&logoColor=white" alt="Acessar Aplicativo Tozato AI Core">
   </a>
 </p>
 
@@ -56,64 +58,3 @@ Em um terminal dedicado, inicialize o modelo com parâmetros de contexto estendi
 ```bash
 ollama pull qwen3.5:9b
 OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 OLLAMA_CONTEXT_LENGTH=65536 ollama serve
-```
-
-## 🤝 Contribuição e Governança
-
-Contribuições e relatos de bugs são bem-vindos para o aprimoramento contínuo da plataforma.
-
-* **Reportar Bugs:** Abra uma [Issue de Bug](https://github.com/Rafael-TOZATO/tozato-ai-core/issues/new?template=bug_report.md) detalhando o comportamento esperado, Logs e ambiente de execução (Ollama / Vercel).
-* **Sugestões de Features:** Abra uma [Issue de Melhoria](https://github.com/Rafael-TOZATO/tozato-ai-core/issues/new?template=feature_request.md).
-* **Pull Requests:** Antes de enviar um PR, certifique-se de vincular a uma issue existente para validação do Quality Gate.
-
-Para mais detalhes sobre os padrões de commits e arquitetura, consulte o nosso [Guia de Contribuição](./CONTRIBUTING.md).
-
-## 🔐 Segurança e Governança
-
-O projeto aplica controles preventivos e verificações automatizadas ao código-fonte, às dependências e ao processo de integração contínua, sem interferir na interface visual ou nos componentes de interação.
-
-## Controles implementados
-
-- **API e proteção de dados:** chave Gemini mantida exclusivamente no ambiente do servidor e transmitida pelo cabeçalho `x-goog-api-key`; origem do navegador validada para o domínio de produção e previews da Vercel; mensagens limitadas a 8.000 caracteres; até 5 anexos e 4 MB no total; corpo HTTP limitado a 4,4 MB; histórico limitado; timeout de 30 segundos para o serviço externo.
-- **Secret Protection (GitHub Advanced Security):** monitoramento contínuo e bloqueio preventivo contra exposição acidental de chaves de API, tokens de acesso, credenciais de banco de dados e segredos criptográficos no código-fonte.
-- **Tratamento de erros:** respostas externas não são repassadas ao cliente nem registradas integralmente nos logs; respostas inválidas, limites excedidos e timeout recebem tratamento específico.
-- **Cabeçalhos HTTP:** proteção contra MIME sniffing, clickjacking e exposição excessiva de referenciador; política de permissões para recursos do navegador; respostas da API sem cache.
-- **Dependências:** Next.js 16.4.5 e React/React DOM 19.2.9, com atualização direcionada para versões corrigidas dos avisos de segurança publicados em novembro de 2026.
-- **Quality Gate:** instalação controlada pelo pnpm, auditoria de vulnerabilidades com bloqueio a partir de severidade moderada, validação TypeScript e build de produção.
-- **SAST:** análise estática CodeQL com consultas `security-extended` e `security-and-quality`, executada em push, pull request e agenda semanal.
-- **Governança de dependências:** Dependabot configurado para monitoramento e atualização semanal das dependências de produção e desenvolvimento.
-- **Limitação operacional identificada:** não há rate limiting distribuído por IP configurado no repositório. Esse controle requer uma política WAF ou um serviço de limitação compartilhado na camada de hospedagem.
-
-## Verificações automatizadas
-
-- [Secret Protection & Security Overview](https://github.com/Rafael-TOZATO/tozato-ai-core/security)
-- [Quality Gate](https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/nextjs-ci.yml)
-- [CodeQL Security Analysis](https://github.com/Rafael-TOZATO/tozato-ai-core/actions/workflows/codeql.yml)
-- [Dependabot](https://github.com/Rafael-TOZATO/tozato-ai-core/network/updates)
-
-Os indicadores de status no cabeçalho refletem as execuções dos workflows do GitHub Actions. A aprovação final depende da conclusão dos pipelines após cada atualização.
-
-## 📬 CONTATOS E PERFIS
-
-💻 **PROJECTS & PORTFOLIOS**
-* **App Ecosystem / Dev Hub:**<br>https://tozato-ai-core.vercel.app
-* **H-Folio Professional:**<br>https://h-folio-I0.vercel.app
-
-🧩 **AGENSI.IO**
-* **Creator:**<br>https://www.agensi.io/creators/rafael-ornelas-tozato
-
-🐙 **CODES & REPOSITORIES**
-* **GitHub:**<br>https://github.com/Rafael-TOZATO
-
-✍️ **ARTICLES & PUBLICATIONS**
-* **Medium:**<br>https://medium.com/@ornelas.tozato
-* **DEV Community:**<br>https://dev.to/rafaeltozato
-
-🪟 **MICROSOFT LEARN**
-* **Perfil:**<br>https://learn.microsoft.com/pt-br/users/rafaelornelastozato-2209
-
-💼 **LINKEDIN**
-* **Perfil Profissional:**<br>https://www.linkedin.com/in/rafaeltozato81
-
-📬 **CONTACT**
-* **E-mail:**<br>ornelas.tozato@gmail.com
