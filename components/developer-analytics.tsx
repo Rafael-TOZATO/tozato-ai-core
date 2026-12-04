@@ -5,15 +5,15 @@ import type { MouseEvent, TouchEvent } from "react";
 import styles from "./developer-analytics.module.css";
 
 type DailyPoint = { d: string; commits: number; runs: number };
-type Repo = { href: string; name: string; label: string; value?: string; subtitle?: string };
+type Repo = { name: string; label: string; value: string };
 
 // Série diária sem fonte consolidada: preencher com dados reais do GitHub quando disponíveis.
 const DAILY: DailyPoint[] = [];
 
 const REPOS: Repo[] = [
-  { href: "https://github.com/Rafael-TOZATO/tozato-ai-core", name: "tozato-ai-core", label: "Repositório principal", value: "Principal" },
-  { href: "https://rafael-tozato-hub.vercel.app/", name: "Professional Technical Hub", label: "Hub técnico e certificados", subtitle: "Hub técnico e certificados" },
-  { href: "https://github.com/Rafael-TOZATO/certificados-e-portifolio-executivo", name: "certificados-e-portifolio-executivo", label: "18 Certificações / 760h", value: "18 cert. · 760 h" },
+  { name: "tozato-ai-core", label: "Repositório principal", value: "Principal" },
+  { name: "h-folio", label: "Portfólio e Retrospectiva", value: "Portfólio" },
+  { name: "certificados-e-portifolio-executivo", label: "18 Certificações / 760h", value: "18 cert. · 760 h" },
 ];
 
 const W = 600;
@@ -55,7 +55,7 @@ export default function DeveloperAnalytics() {
     <section className={styles.root} aria-label="Developer Analytics">
       <h2 className={styles.title}>Developer Analytics</h2>
       <div className={styles.grid}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.ch}`}>
           <p className={styles.dt}>
             <span>Atividade semanal</span>
             <select className={styles.sel} aria-label="Período" value={period} onChange={(e) => setPeriod(Number(e.target.value))}>
@@ -87,20 +87,17 @@ export default function DeveloperAnalytics() {
           </div>
         </div>
 
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.tp}`}>
           <p className={styles.dt}>Repositórios em destaque</p>
           {REPOS.map((r) => (
             <div className={styles.rw} key={r.name}>
-              <a className={r.subtitle ? styles.repoLink : undefined} href={r.href} target="_blank" rel="noopener noreferrer" title={r.label}>
-                {r.name}
-                {r.subtitle && <small className={styles.repoSubtitle}>{r.subtitle}</small>}
-              </a>
-              {r.value && <b>{r.value}</b>}
+              <a href={`https://github.com/Rafael-TOZATO/${r.name}`} target="_blank" rel="noopener noreferrer" title={r.label}>{r.name}</a>
+              <b>{r.value}</b>
             </div>
           ))}
         </div>
 
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.bs}`}>
           <p className={styles.dt}>Status de CI/CD <small className={styles.nd}>tozato-ai-core</small></p>
           <div className={styles.rw}><span>Execuções sem falhas (estim.)</span><b>81,48%</b></div>
           <div className={styles.pb}><i style={{ ["--w" as string]: "81.48%" }} /></div>
@@ -109,13 +106,13 @@ export default function DeveloperAnalytics() {
           <div className={styles.src}>135 execuções · 4 workflows · 7 jobs</div>
         </div>
 
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cq}`}>
           <p className={styles.dt}>Code Quality Score</p>
           <div className={styles.big}>N/D</div>
           <div className={styles.src}>Sem fonte para cálculo (CodeQL/análise estática não consultados).</div>
         </div>
 
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.ja}`}>
           <p className={styles.dt}>Governança e capacitação</p>
           <div className={styles.rw}><span>Certificações</span><b>18</b></div>
           <div className={styles.pb}><i style={{ ["--w" as string]: "100%" }} /></div>
@@ -123,7 +120,7 @@ export default function DeveloperAnalytics() {
           <div className={styles.pb}><i style={{ ["--w" as string]: "100%" }} /></div>
         </div>
 
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.dp}`}>
           <p className={styles.dt}>Deployments</p>
           <div className={styles.rw}><span>Deploys na Vercel</span><b className={styles.nd}>N/D</b></div>
           <div className={styles.pb}><i style={{ ["--w" as string]: "0%" }} /></div>
