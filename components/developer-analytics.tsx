@@ -5,14 +5,14 @@ import type { MouseEvent, TouchEvent } from "react";
 import styles from "./developer-analytics.module.css";
 
 type DailyPoint = { d: string; commits: number; runs: number };
-type Repo = { name: string; label: string; value: string };
+type Repo = { name: string; label: string; value: string; url?: string };
 
 // Série diária sem fonte consolidada: preencher com dados reais do GitHub quando disponíveis.
 const DAILY: DailyPoint[] = [];
 
 const REPOS: Repo[] = [
   { name: "tozato-ai-core", label: "Repositório principal", value: "Principal" },
-  { name: "h-folio", label: "Portfólio e Retrospectiva", value: "Portfólio" },
+  { name: "professional-technical-hub", label: "Professional Technical Hub", value: "Hub", url: "https://rafael-tozato-hub.vercel.app/" },
   { name: "certificados-e-portifolio-executivo", label: "18 Certificações / 760h", value: "18 cert. · 760 h" },
 ];
 
@@ -91,7 +91,7 @@ export default function DeveloperAnalytics() {
           <p className={styles.dt}>Repositórios em destaque</p>
           {REPOS.map((r) => (
             <div className={styles.rw} key={r.name}>
-              <a href={`https://github.com/Rafael-TOZATO/${r.name}`} target="_blank" rel="noopener noreferrer" title={r.label}>{r.name}</a>
+              <a href={r.url ?? `https://github.com/Rafael-TOZATO/${r.name}`} target="_blank" rel="noopener noreferrer" title={r.label}>{r.name}</a>
               <b>{r.value}</b>
             </div>
           ))}
