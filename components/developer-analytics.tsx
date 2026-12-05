@@ -12,7 +12,7 @@ const DAILY: DailyPoint[] = [];
 
 const REPOS: Repo[] = [
   { name: "tozato-ai-core", label: "Repositório principal", value: "Principal" },
-  { name: "professional-technical-hub", label: "Professional Technical Hub", value: "Hub", url: "https://rafael-tozato-hub.vercel.app/" },
+  { name: "tozato-ai-core", label: "Tozato AI Core", value: "Core", url: "https://rafael-tozato-hub.vercel.app/" },
   { name: "certificados-e-portifolio-executivo", label: "18 Certificações / 760h", value: "18 cert. · 760 h" },
 ];
 
