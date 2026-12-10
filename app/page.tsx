@@ -280,7 +280,6 @@ export default function Page() {
             alignItems: "center",
             justifyContent: "center",
             width: "100vw",
-            height: "100vh",
             height: "100dvh",
             overflow: "hidden",
             background: "#05070d",
