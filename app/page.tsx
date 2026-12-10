@@ -323,11 +323,10 @@ export default function Page() {
         }}
       >
         <img
-          src="/tozato-ai-core-banner-abertura.gif"
+          src="/tozato-ai-core-banner.gif"
           alt="Tozato AI Core — Engenharia 4.0 e Inteligência Artificial"
           width="640"
           height="336"
-          fetchPriority="high"
           decoding="async"
           style={{
             display: "block",
