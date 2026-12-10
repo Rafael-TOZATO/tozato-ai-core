@@ -311,17 +311,31 @@ export default function Page() {
         boxSizing: "border-box",
       }}
     >
-      <img
-        src="/tozato-ai-core-banner.gif"
-        alt="Tozato AI Core: Engenharia 4.0 e Inteligência Artificial"
+      <div
         style={{
           width: "100%",
-          height: "auto",
+          maxWidth: "800px",
+          aspectRatio: "40 / 21",
+          margin: "0 auto 1rem",
+          overflow: "hidden",
           borderRadius: "8px",
-          marginBottom: "1rem",
-          display: "block",
+          background: "#0a0a0a",
         }}
-      />
+      >
+        <img
+          src="/tozato-ai-core-banner.gif"
+          alt="Tozato AI Core — Engenharia 4.0 e Inteligência Artificial"
+          width="640"
+          height="336"
+          decoding="async"
+          style={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+          }}
+        />
+      </div>
 
       <h1>Tozato AI Core - Assistente IA</h1>
 
