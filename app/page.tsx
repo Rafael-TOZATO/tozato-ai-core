@@ -20,6 +20,8 @@ export default function Page() {
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [introFading, setIntroFading] = useState(false);
 
   const fileInput = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -165,6 +167,16 @@ export default function Page() {
   };
 
   useEffect(() => {
+    const fadeTimer = window.setTimeout(() => setIntroFading(true), 4400);
+    const closeTimer = window.setTimeout(() => setShowIntro(false), 5000);
+
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(closeTimer);
+    };
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (recorderRef.current?.state === "recording") {
         recorderRef.current.stop();
@@ -255,7 +267,42 @@ export default function Page() {
   };
 
   return (
-    <main
+    <>
+      {showIntro && (
+        <div
+          role="status"
+          aria-label="Abertura do Tozato AI Core"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "100vw",
+            height: "100vh",
+            height: "100dvh",
+            overflow: "hidden",
+            background: "#05070d",
+            opacity: introFading ? 0 : 1,
+            transition: "opacity 600ms ease",
+          }}
+        >
+          <img
+            src="/tozato-ai-core-banner-abertura.gif"
+            alt="Tozato AI Core"
+            fetchPriority="high"
+            decoding="async"
+            style={{
+              display: "block",
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+            }}
+          />
+        </div>
+      )}
+      <main
       style={{
         padding: "clamp(1rem, 3vw, 2rem)",
         width: "100%",
@@ -464,6 +511,7 @@ export default function Page() {
           Enviar
         </button>
       </form>
-    </main>
+      </main>
+    </>
   );
 }
