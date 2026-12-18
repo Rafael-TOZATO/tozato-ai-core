@@ -339,30 +339,6 @@ export default function Page() {
 
       <h1>Tozato AI Core - Assistente IA</h1>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", margin: "0 0 1rem" }}>
-        <a
-          href="https://www.agensi.io/creators/rafael-ornelas-tozato"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            minHeight: "44px",
-            padding: "0.75rem 1.5rem",
-            background: "#0070f3",
-            color: "#fff",
-            border: "none",
-            borderRadius: "4px",
-            fontWeight: 600,
-            textDecoration: "none",
-            boxSizing: "border-box",
-          }}
-        >
-          Perfil do Criador
-        </a>
-      </div>
-
       <DeveloperAnalytics />
 
       <div
