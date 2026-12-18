@@ -1,35 +1,38 @@
-
 import type { Metadata } from 'next'
 
+const siteUrl = 'https://tozato-ai-core.vercel.app'
+const previewImage = '/tozato-ai-core-banner.gif'
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Tozato AI Core',
   description:
-    'Assistente de inteligência artificial multimodal Tozato AI Core.',
-  metadataBase: new URL('https://tozato-ai-core.vercel.app'),
-
+    'Tozato AI Core — Engenharia 4.0 e Inteligência Artificial. Assistente inteligente para produtividade, desenvolvimento e automação.',
+  applicationName: 'Tozato AI Core',
   openGraph: {
-    title: 'Tozato AI Core',
+    title: 'Tozato AI Core | Engenharia 4.0 e Inteligência Artificial',
+    siteName: 'Tozato AI Core',
     description:
-      'Assistente de inteligência artificial multimodal Tozato AI Core.',
-    url: 'https://tozato-ai-core.vercel.app',
+      'Engenharia 4.0 e Inteligência Artificial. Conheça o Tozato AI Core.',
+    url: siteUrl,
     images: [
       {
-        url: '/tozato-ai-core-banner-abertura.gif',
+        url: previewImage,
         width: 640,
         height: 336,
-        alt: 'Tozato AI Core: Engenharia 4.0 e Inteligência Artificial',
+        type: 'image/gif',
+        alt: 'Tozato AI Core — Engenharia 4.0 e Inteligência Artificial',
       },
     ],
     locale: 'pt_BR',
     type: 'website',
   },
-
   twitter: {
     card: 'summary_large_image',
-    title: 'Tozato AI Core',
+    title: 'Tozato AI Core | Engenharia 4.0 e Inteligência Artificial',
     description:
-      'Assistente de inteligência artificial multimodal Tozato AI Core.',
-    images: ['/tozato-ai-core-banner-abertura.gif'],
+      'Engenharia 4.0 e Inteligência Artificial. Conheça o Tozato AI Core.',
+    images: [previewImage],
   },
 }
 
