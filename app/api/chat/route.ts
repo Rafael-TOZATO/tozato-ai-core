@@ -11,8 +11,8 @@ const MAX_TEXT_CHARS_PER_FILE = 20_000
 const MAX_TOTAL_TEXT_CHARS = 40_000
 const MAX_HISTORY = 10
 const MAX_HISTORY_ITEM_CHARS = 4000
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash"
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
+const MODEL = process.env.AI_GATEWAY_MODEL || "google/gemini-3.5-flash"
+const ENDPOINT = "https://ai-gateway.vercel.sh/v1/chat/completions"
 const UPSTREAM_TIMEOUT_MS = 30_000
 
 const SYSTEM_PROMPT =
@@ -160,9 +160,9 @@ async function buildParts(message: string, files: File[]): Promise<GPart[]> {
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) {
-    return jsonResponse({ error: "Serviço de IA temporariamente indisponível." }, 503)
+  const gatewayToken = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY
+  if (!gatewayToken) {
+    return jsonResponse({ error: "Autenticação do serviço de IA indisponível." }, 503)
   }
 
   const contentLength = request.headers.get("content-length")
@@ -197,8 +197,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (!MODEL_NAME_PATTERN.test(MODEL)) {
-      return jsonResponse({ error: "Configuração do serviço de IA inválida." }, 503)
+    if (!/^[a-z0-9-]+\/[a-zA-Z0-9._:-]+$/.test(MODEL)) {
+      return jsonResponse({ error: "Configuração do modelo de IA inválida." }, 503)
     }
 
     let input: Awaited<ReturnType<typeof readInput>>
@@ -218,25 +218,47 @@ export async function POST(request: Request) {
     }
 
     const parts = await buildParts(message, files)
-    const contents = [
-      ...history.map((item) => ({ role: item.role, parts: [{ text: item.text }] })),
-      { role: "user", parts },
+    const textPart = parts.find((part): part is { text: string } => "text" in part)?.text || ""
+    const imageParts = parts
+      .filter((part): part is { inlineData: { mimeType: string; data: string } } => "inlineData" in part)
+      .filter((part) => part.inlineData.mimeType.startsWith("image/"))
+      .map((part) => ({
+        type: "image_url",
+        image_url: { url: `data:${part.inlineData.mimeType};base64,${part.inlineData.data}` },
+      }))
+    const unsupportedParts = parts.filter(
+      (part) => "inlineData" in part && !part.inlineData.mimeType.startsWith("image/"),
+    )
+    if (unsupportedParts.length) {
+      return jsonResponse({ error: "O chat aceita imagens e arquivos de texto. Para áudio, vídeo ou PDF, use a área de análise de arquivos." }, 415)
+    }
+
+    const userContent = imageParts.length
+      ? [{ type: "text", text: textPart }, ...imageParts]
+      : textPart
+    const messages = [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...history.map((item) => ({ role: item.role === "model" ? "assistant" : "user", content: item.text })),
+      { role: "user", content: userContent },
     ]
 
     const response = await fetch(ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${gatewayToken}`,
+      },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { maxOutputTokens: 2048 },
+        model: MODEL,
+        messages,
+        max_tokens: 2048,
       }),
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     })
 
     if (!response.ok) {
-      console.error("Gemini upstream failure", response.status)
-      const status = response.status === 429 ? 503 : 502
+      console.error("AI Gateway upstream failure", response.status)
+      const status = response.status === 429 ? 503 : response.status === 401 ? 503 : 502
       return jsonResponse({ error: "Falha na comunicação com o serviço de IA." }, status)
     }
 
@@ -247,11 +269,14 @@ export async function POST(request: Request) {
       return jsonResponse({ error: "O serviço de IA retornou uma resposta inválida." }, 502)
     }
 
-    const answer: string | undefined = (data as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> })
-      ?.candidates?.[0]?.content?.parts
-      ?.map((part) => typeof part.text === "string" ? part.text : "")
-      .join("")
-      .trim()
+    const answerContent = (data as {
+      choices?: Array<{ message?: { content?: string | Array<{ type?: string; text?: string }> } }>
+    })?.choices?.[0]?.message?.content
+    const answer = typeof answerContent === "string"
+      ? answerContent.trim()
+      : Array.isArray(answerContent)
+        ? answerContent.map((part) => typeof part.text === "string" ? part.text : "").join("").trim()
+        : ""
 
     if (!answer) {
       return jsonResponse({ error: "O assistente não retornou uma resposta utilizável." }, 502)
