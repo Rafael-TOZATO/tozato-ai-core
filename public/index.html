@@ -75,9 +75,6 @@ h2{font-size:18px;margin:26px 0 12px}
 .bot{background:rgba(106,139,255,.16);border:1px solid var(--bd)}
 .me{background:var(--ac);color:#04121a;margin-left:auto}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chips button{cursor:pointer;color:var(--tx);background:transparent;border:1px solid var(--ac2);border-radius:99px;padding:7px 12px;font-size:13px;transition:.2s}
-.chips button:hover{background:var(--ac2);color:#fff;transform:scale(1.04)}
 .typing span{display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:var(--ac);animation:dot 1s infinite}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
 @keyframes dot{50%{transform:translateY(-5px);opacity:.4}}
@@ -135,21 +132,14 @@ h2{font-size:18px;margin:26px 0 12px}
 <h2>Assistente Tozato</h2>
 <section class="card chat">
 <div id="log">
-<div class="msg bot">Olá! Sou o assistente do Tozato AI Core. Escolha um tema abaixo ou digite sua pergunta.</div>
-<div class="msg bot">Tente: <b>"Quais projetos usam Power BI?"</b>, <b>"Como funciona o fluxo com N8N?"</b> ou <b>"O que é Star Schema?"</b></div>
-</div>
-<div class="chips" id="chips">
-<button>Quais projetos usam Power BI?</button>
-<button>Como funciona o fluxo com N8N?</button>
-<button>O que é Star Schema?</button>
-<button>Qual o projeto principal?</button>
-<button>Como acompanhar os artigos?</button>
+<div class="msg bot">Olá! Sou o assistente do Tozato AI Core. Digite sua pergunta.</div>
+<div class="msg bot">Tente perguntar sobre <b>Power BI</b>, <b>fluxo com N8N</b> ou <b>Star Schema</b>.</div>
 </div>
 <div class="in"><input id="q" placeholder="Digite sua mensagem..."><button id="go">Enviar</button></div>
 </section>
 </div>
 <script>
-var R={
+var R={};
 var log=document.getElementById("log"),q=document.getElementById("q");
 function add(t,c){var d=document.createElement("div");d.className="msg "+c;d.textContent=t;if(window.__att)window.__att.renderLinkCards(d);log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 async function ask(t){
@@ -162,8 +152,7 @@ var opts;
 if(fl.length){var fd=new FormData();fd.append("message",t);fl.forEach(function(f){fd.append("files",f,f.name)});opts={method:"POST",body:fd}}
 else{opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t})}}
 if(window.__att)window.__att.clear();
-try{var r=await fetch("/api/chat",opts);var d=await r.json();if(!r.ok)throw new Error(d.error||"Ollama indisponível");w.remove();add(d.answer,"bot")}catch(e){w.remove();var l=t.toLowerCase(),a="Posso falar sobre os projetos, tecnologias e artigos do hub. Experimente um dos temas sugeridos.";for(var k in R){if(l.indexOf(k)>-1){a=R[k];break}}add(a,"bot")}}
-document.getElementById("chips").onclick=function(e){if(e.target.tagName=="BUTTON")ask(e.target.textContent)};
+try{var r=await fetch("/api/chat",opts);var d=await r.json();if(!r.ok)throw new Error(d.error||"Ollama indisponível");w.remove();add(d.answer,"bot")}catch(e){w.remove();var l=t.toLowerCase(),a="Posso falar sobre os projetos, tecnologias e artigos do hub.";for(var k in R){if(l.indexOf(k)>-1){a=R[k];break}}add(a,"bot")}}
 document.getElementById("go").onclick=function(){ask(q.value);q.value=""};
 q.onkeydown=function(e){if(e.key=="Enter"){ask(q.value);q.value=""}};
 </script>
