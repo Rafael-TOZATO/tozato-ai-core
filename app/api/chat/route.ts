@@ -541,13 +541,21 @@ export async function POST(request: Request) {
           .trim()
       : ""
 
-    const groundingChunks = (data as {
+    const groundingMetadata = (data as {
       candidates?: Array<{
         groundingMetadata?: {
           groundingChunks?: Array<{ web?: { uri?: string; title?: string } }>
+          searchEntryPoint?: { renderedContent?: string }
         }
       }>
-    })?.candidates?.[0]?.groundingMetadata?.groundingChunks ?? []
+    })?.candidates?.[0]?.groundingMetadata
+
+    const searchSuggestionsHtml =
+      typeof groundingMetadata?.searchEntryPoint?.renderedContent === "string"
+        ? groundingMetadata.searchEntryPoint.renderedContent
+        : ""
+
+    const groundingChunks = groundingMetadata?.groundingChunks ?? []
 
     const sources = Array.from(
       new Map(
@@ -584,6 +592,7 @@ export async function POST(request: Request) {
     return jsonResponse({
       answer,
       reply: answer,
+      ...(searchSuggestionsHtml ? { searchSuggestionsHtml } : {}),
     })
   } catch (error) {
     if (
