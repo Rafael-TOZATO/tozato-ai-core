@@ -17,7 +17,7 @@ const API_KEY = process.env.GEMINI_API_KEY
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash"
 const FALLBACK_MODEL = "gemini-3.5-flash-lite"
 const UPSTREAM_TIMEOUT_MS = 15_000
-const RETRY_DELAYS_MS = [700, 1_400]
+const RETRY_DELAYS_MS = [1_500, 3_000]
 
 function requiresWebSearch(message: string): boolean {
   return /\b(hoje|ontem|amanh[ãa]|atual(?:izado|izada|mente)?|agora|últim[oa]s?|recent(?:e|es)|notícia(?:s)?|resultado(?:s)?|placar(?:es)?|campe(?:ã|a)o|classifica(?:ção|ções)|tabela do campeonato|quem venceu|quem ganhou|cotação|preço atual|lançamento|eleiç(?:ão|ões)|presidente atual|neste ano|em 20\d{2})\b/i.test(message)
@@ -421,7 +421,7 @@ export async function POST(request: Request) {
     })
 
     const models = [
-      { name: MODEL, attempts: 2 },
+      { name: MODEL, attempts: needsWebSearch ? 3 : 2 },
       ...(!needsWebSearch && FALLBACK_MODEL !== MODEL
         ? [{ name: FALLBACK_MODEL, attempts: 1 }]
         : []),
@@ -454,7 +454,8 @@ export async function POST(request: Request) {
 
           lastFailureStatus = upstream.status
           lastFailureWasTimeout = false
-          console.error("Gemini API failure:", model.name, upstream.status)
+          const errorDetails = await upstream.text().catch(() => "")
+          console.error("Gemini API failure:", model.name, upstream.status, errorDetails.slice(0, 1_200))
 
           const retryable = [408, 429, 500, 502, 503, 504].includes(
             upstream.status,
@@ -470,7 +471,7 @@ export async function POST(request: Request) {
             )
           }
 
-          await upstream.body?.cancel().catch(() => undefined)
+          
         } catch (error) {
           const isTimeout =
             error instanceof Error &&
@@ -505,7 +506,9 @@ export async function POST(request: Request) {
         {
           error: lastFailureWasTimeout
             ? "O serviço Gemini excedeu o tempo limite após novas tentativas."
-            : "O serviço Gemini está temporariamente indisponível. Tente novamente em instantes.",
+            : needsWebSearch && lastFailureStatus === 429
+              ? "A pesquisa externa atingiu o limite temporário de uso da API Gemini. A resposta não foi gerada sem fontes verificáveis; tente novamente quando a cota for restabelecida."
+              : "O serviço Gemini está temporariamente indisponível. Tente novamente em instantes.",
         },
         lastFailureWasTimeout ? 504 : lastFailureStatus === 429 ? 503 : 502,
       )
