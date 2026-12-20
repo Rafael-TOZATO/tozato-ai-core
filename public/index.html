@@ -158,10 +158,28 @@ if(!form||!input||!send||!log)return;
 
 const history=[];
 
-const addMessage=(text,role,searchSuggestionsHtml)=>{
+const addMessage=(text,role,searchSuggestionsHtml,sources)=>{
 const message=document.createElement("div");
 message.className="msg "+(role==="user"?"me":"bot");
 message.textContent=text;
+if(role==="bot"&&Array.isArray(sources)&&sources.length){
+const section=document.createElement("div");
+section.style.cssText="margin-top:8px;padding-top:7px;border-top:1px solid var(--bd);font-size:12px";
+const heading=document.createElement("strong");
+heading.textContent="Fontes consultadas";
+section.appendChild(heading);
+for(const source of sources){
+if(typeof source?.uri!=="string"||!/^https:\/\//i.test(source.uri))continue;
+const link=document.createElement("a");
+link.href=source.uri;
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.textContent=typeof source.title==="string"?source.title:source.uri;
+link.style.cssText="display:block;margin-top:5px;color:var(--ac);overflow-wrap:anywhere";
+section.appendChild(link);
+}
+message.appendChild(section);
+}
 if(role==="bot"&&typeof searchSuggestionsHtml==="string"&&searchSuggestionsHtml){
 const suggestions=document.createElement("iframe");
 suggestions.title="Sugestões da Pesquisa Google";
@@ -200,7 +218,7 @@ if(!answer)throw new Error("O assistente retornou uma resposta vazia.");
 
 history.push({role:"user",text:message},{role:"model",text:answer});
 if(history.length>10)history.splice(0,history.length-10);
-addMessage(answer,"bot",data.searchSuggestionsHtml);
+addMessage(answer,"bot",data.searchSuggestionsHtml,data.sources);
 
 }catch(error){
 addMessage(error instanceof Error?error.message:"Falha ao conectar ao assistente.","bot");
