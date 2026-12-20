@@ -89,7 +89,7 @@ async function checkGroundedSearch() {
   if (!/Flamengo/i.test(answer)) {
     throw new Error(`Resposta esportiva não passou na validação: ${answer.slice(0, 500)}`);
   }
-  if (!/Fontes consultadas/i.test(answer) || !/https:\/\//i.test(answer)) {
+  if (!Array.isArray(payload.sources) || !payload.sources.some((source) => typeof source?.uri === "string" && /^https:\/\//i.test(source.uri))) {
     throw new Error("Resposta de pesquisa não apresentou fontes verificáveis.");
   }
   if (typeof payload.searchSuggestionsHtml !== "string" || !payload.searchSuggestionsHtml.trim()) {
