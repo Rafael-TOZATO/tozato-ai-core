@@ -67,6 +67,39 @@ async function checkChatApi() {
   throw lastError ?? new Error("Teste da API de chat falhou.");
 }
 
+
+async function checkGroundedSearch() {
+  const message =
+    "Quem foi o time campeão do Campeonato Brasileiro Série A de 2026? Responda objetivamente e cite as fontes consultadas.";
+  const response = await request(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: baseUrl,
+    },
+    body: JSON.stringify({ message, history: [] }),
+  });
+
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(`Pesquisa fundamentada retornou HTTP ${response.status}: ${payload.error ?? "sem detalhe"}`);
+  }
+
+  const answer = String(payload.answer ?? payload.reply ?? "").trim();
+  if (!/Flamengo/i.test(answer)) {
+    throw new Error(`Resposta esportiva não passou na validação: ${answer.slice(0, 500)}`);
+  }
+  if (!Array.isArray(payload.sources) || !payload.sources.some((source) => typeof source?.uri === "string" && /^https:\/\//i.test(source.uri))) {
+    throw new Error("Resposta de pesquisa não apresentou fontes verificáveis.");
+  }
+  if (typeof payload.searchSuggestionsHtml !== "string" || !payload.searchSuggestionsHtml.trim()) {
+    throw new Error("Resposta fundamentada não apresentou o bloco oficial de sugestões da Pesquisa Google.");
+  }
+
+  console.log("PASS API de chat: pesquisa Google, fontes e sugestões oficiais validadas.");
+}
+
 await checkHome();
 await checkChatApi();
+await checkGroundedSearch();
 console.log("PASS smoke E2E de produção concluído.");
