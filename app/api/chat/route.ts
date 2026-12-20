@@ -563,6 +563,13 @@ export async function POST(request: Request) {
       ).values(),
     ).slice(0, 5)
 
+    if (needsWebSearch && sources.length === 0) {
+      return jsonResponse(
+        { error: "A pesquisa externa não retornou fontes verificáveis. Tente novamente em instantes." },
+        502,
+      )
+    }
+
     if (needsWebSearch && sources.length) {
       answer += `\n\n**Fontes consultadas**\n${sources.map((source) => `- [${source.title}](${source.uri})`).join("\n")}`
     }
