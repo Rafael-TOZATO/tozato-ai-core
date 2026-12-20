@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Analytics } from '@vercel/analytics/next'
 
 const siteUrl = 'https://tozato-ai-core.vercel.app'
 const previewImage = '/tozato-ai-core-banner.gif'
@@ -41,7 +42,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>{children}<Analytics /></body>
     </html>
   )
 }
