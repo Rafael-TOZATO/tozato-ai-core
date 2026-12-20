@@ -15,8 +15,9 @@ const MAX_HISTORY_ITEM_CHARS = 4000
 
 const API_KEY = process.env.GEMINI_API_KEY
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash"
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
-const UPSTREAM_TIMEOUT_MS = 30_000
+const FALLBACK_MODEL = "gemini-3.5-flash-lite"
+const UPSTREAM_TIMEOUT_MS = 15_000
+const RETRY_DELAYS_MS = [700, 1_400]
 
 const SYSTEM_PROMPT =
   "Você é o assistente de IA do Tozato AI Core. Responda diretamente à pergunta ou execute a tarefa solicitada, em português do Brasil, com conteúdo específico, correto e útil. Não descreva etapas genéricas de análise, não reformule a pergunta como resposta e não use frases vagas como \"vou analisar por etapas\". Se a solicitação for objetiva, comece pela resposta objetiva e depois apresente a justificativa necessária. Considere integralmente o texto e todos os anexos recebidos."
@@ -380,38 +381,105 @@ export async function POST(request: Request) {
       },
     ]
 
-    const response = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": API_KEY,
+    const requestPayload = JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: SYSTEM_PROMPT }],
       },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_PROMPT }],
-        },
-        contents,
-        generationConfig: {
-          maxOutputTokens: 2048,
-          temperature: 0.7,
-        },
-      }),
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      contents,
+      generationConfig: {
+        maxOutputTokens: 2048,
+        temperature: 0.7,
+      },
     })
 
-    if (!response.ok) {
-      console.error("Gemini API failure:", response.status)
+    const models = [
+      { name: MODEL, attempts: 2 },
+      ...(FALLBACK_MODEL === MODEL
+        ? []
+        : [{ name: FALLBACK_MODEL, attempts: 1 }]),
+    ]
 
-      const status =
-        response.status === 429
-          ? 503
-          : response.status === 401 || response.status === 403
-            ? 503
-            : 502
+    let response: Response | null = null
+    let lastFailureStatus = 503
+    let lastFailureWasTimeout = false
 
+    for (const model of models) {
+      for (let attempt = 0; attempt < model.attempts; attempt += 1) {
+        try {
+          const upstream = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": API_KEY,
+              },
+              body: requestPayload,
+              signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+            },
+          )
+
+          if (upstream.ok) {
+            response = upstream
+            break
+          }
+
+          lastFailureStatus = upstream.status
+          lastFailureWasTimeout = false
+          console.error("Gemini API failure:", model.name, upstream.status)
+
+          const retryable = [408, 429, 500, 502, 503, 504].includes(
+            upstream.status,
+          )
+
+          if (!retryable) {
+            const status =
+              upstream.status === 401 || upstream.status === 403 ? 503 : 502
+
+            return jsonResponse(
+              { error: "Falha na comunicação com o serviço Gemini." },
+              status,
+            )
+          }
+
+          await upstream.body?.cancel().catch(() => undefined)
+        } catch (error) {
+          const isTimeout =
+            error instanceof Error &&
+            (error.name === "TimeoutError" || error.name === "AbortError")
+
+          lastFailureWasTimeout = isTimeout
+          lastFailureStatus = isTimeout ? 504 : 503
+
+          console.error(
+            "Gemini request interrupted:",
+            model.name,
+            isTimeout ? "timeout" : "network",
+          )
+        }
+
+        if (attempt < model.attempts - 1) {
+          const delay =
+            RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]
+          await new Promise((resolve) => setTimeout(resolve, delay))
+        }
+      }
+
+      if (response) break
+
+      if (model.name !== FALLBACK_MODEL) {
+        await new Promise((resolve) => setTimeout(resolve, 700))
+      }
+    }
+
+    if (!response) {
       return jsonResponse(
-        { error: "Falha na comunicação com o serviço Gemini." },
-        status,
+        {
+          error: lastFailureWasTimeout
+            ? "O serviço Gemini excedeu o tempo limite após novas tentativas."
+            : "O serviço Gemini está temporariamente indisponível. Tente novamente em instantes.",
+        },
+        lastFailureWasTimeout ? 504 : lastFailureStatus === 429 ? 503 : 502,
       )
     }
 
