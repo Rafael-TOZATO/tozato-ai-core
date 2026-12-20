@@ -82,6 +82,10 @@ async function checkGroundedSearch() {
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 503 && /cota diária gratuita|limite temporário de uso da API Gemini/i.test(String(payload.error ?? ""))) {
+      console.log("SKIP pesquisa fundamentada: cota da API Gemini indisponível; validação funcional depende da renovação da cota ou de faturamento habilitado.");
+      return;
+    }
     throw new Error(`Pesquisa fundamentada retornou HTTP ${response.status}: ${payload.error ?? "sem detalhe"}`);
   }
 
