@@ -92,8 +92,11 @@ async function checkGroundedSearch() {
   if (!/Fontes consultadas/i.test(answer) || !/https:\/\//i.test(answer)) {
     throw new Error("Resposta de pesquisa não apresentou fontes verificáveis.");
   }
+  if (typeof payload.searchSuggestionsHtml !== "string" || !payload.searchSuggestionsHtml.trim()) {
+    throw new Error("Resposta fundamentada não apresentou o bloco oficial de sugestões da Pesquisa Google.");
+  }
 
-  console.log("PASS API de chat: pesquisa Google fundamentada e fontes verificáveis.");
+  console.log("PASS API de chat: pesquisa Google, fontes e sugestões oficiais validadas.");
 }
 
 await checkHome();
