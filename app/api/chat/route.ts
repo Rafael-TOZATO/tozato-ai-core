@@ -578,10 +578,6 @@ export async function POST(request: Request) {
       )
     }
 
-    if (needsWebSearch && sources.length) {
-      answer += `\n\n**Fontes consultadas**\n${sources.map((source) => `- [${source.title}](${source.uri})`).join("\n")}`
-    }
-
     if (!answer) {
       return jsonResponse(
         { error: "O assistente não retornou uma resposta utilizável." },
@@ -592,6 +588,7 @@ export async function POST(request: Request) {
     return jsonResponse({
       answer,
       reply: answer,
+      ...(needsWebSearch ? { sources } : {}),
       ...(searchSuggestionsHtml ? { searchSuggestionsHtml } : {}),
     })
   } catch (error) {
