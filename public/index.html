@@ -156,6 +156,29 @@ const send=document.getElementById("chat-send");
 const log=document.getElementById("chat-log");
 if(!form||!input||!send||!log)return;
 
+const trackEvent=(name,data={})=>{
+if(typeof window.va==="function")window.va("event",{name,data});
+};
+
+const sessionStartedAt=Date.now();
+let sessionTracked=false;
+window.addEventListener("pagehide",()=>{
+if(sessionTracked)return;
+sessionTracked=true;
+trackEvent("session_duration",{duration_seconds:Math.min(7200,Math.round((Date.now()-sessionStartedAt)/1000))});
+});
+
+document.addEventListener("click",(event)=>{
+const link=event.target instanceof Element?event.target.closest("a"):null;
+if(!link)return;
+let host="";
+try{host=new URL(link.href,location.href).hostname;}catch{}
+trackEvent("outbound_link_click",{
+link_label:(link.innerText||link.getAttribute("aria-label")||"link").trim().slice(0,60),
+destination_host:host
+});
+});
+
 const history=[];
 
 const addMessage=(text,role,searchSuggestionsHtml,sources)=>{
@@ -198,6 +221,7 @@ event.preventDefault();
 const message=input.value.trim();
 if(!message||send.disabled)return;
 
+trackEvent("chat_message_sent",{message_length:message.length});
 addMessage(message,"user");
 input.value="";
 input.disabled=true;
