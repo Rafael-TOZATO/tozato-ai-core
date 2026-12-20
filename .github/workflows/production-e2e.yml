@@ -1,0 +1,32 @@
+name: Production E2E Smoke Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 11 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-e2e-smoke
+  cancel-in-progress: false
+
+jobs:
+  production-smoke:
+    name: Production E2E Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate production page and chat API
+        run: node scripts/production-smoke.mjs
