@@ -512,7 +512,7 @@ export async function POST(request: Request) {
           error: lastFailureWasTimeout
             ? "O serviço Gemini excedeu o tempo limite após novas tentativas."
             : needsWebSearch && lastFailureWasDailyQuota
-              ? "A cota diária gratuita do modelo Gemini principal foi atingida. O assistente tentou o modelo alternativo com pesquisa fundamentada, mas a cota disponível também pode estar limitada. Habilite faturamento ou aguarde a renovação da cota para continuar usando a pesquisa externa."
+              ? "A cota diária gratuita disponível da API Gemini foi atingida nos modelos tentados. Habilite faturamento ou aguarde a renovação da cota para continuar usando a pesquisa externa."
               : needsWebSearch && lastFailureStatus === 429
                 ? "A pesquisa externa atingiu o limite temporário de uso da API Gemini. A resposta não foi gerada sem fontes verificáveis; tente novamente quando a cota for restabelecida."
                 : "O serviço Gemini está temporariamente indisponível. Tente novamente em instantes.",
