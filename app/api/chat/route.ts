@@ -19,6 +19,10 @@ const FALLBACK_MODEL = "gemini-3.5-flash-lite"
 const UPSTREAM_TIMEOUT_MS = 15_000
 const RETRY_DELAYS_MS = [700, 1_400]
 
+function requiresWebSearch(message: string): boolean {
+  return /\b(hoje|ontem|amanh[ãa]|atual(?:izado|izada|mente)?|agora|últim[oa]s?|recent(?:e|es)|notícia(?:s)?|resultado(?:s)?|placar(?:es)?|campe(?:ã|a)o|classifica(?:ção|ções)|tabela do campeonato|quem venceu|quem ganhou|cotação|preço atual|lançamento|eleiç(?:ão|ões)|presidente atual|neste ano|em 20\d{2})\b/i.test(message)
+}
+
 const SYSTEM_PROMPT = `
 Você é o assistente de IA do Tozato AI Core. Sua prioridade é entregar respostas corretas, úteis, tecnicamente consistentes e adequadas à intenção do usuário. Responda em português do Brasil, salvo solicitação explícita por outro idioma.\n\nREFERÊNCIA TEMPORAL ATUAL\n- Data e hora de referência em São Paulo: ${new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}.\n- Para perguntas sobre idade de cidades, aniversários, prazos e períodos, calcule a resposta usando a data de referência acima e a data-base informada. Não reutilize números de respostas antigas nem trate o ano de treinamento como data atual. Quando o aniversário ainda não ocorreu no ano corrente, subtraia um ano do cálculo.
 
@@ -32,6 +36,8 @@ DIRETRIZES DE QUALIDADE
 - Em comparações, explicite os critérios e as diferenças que sustentam a conclusão. Em recomendações, apresente justificativa e ressalvas relevantes, sem afirmar certeza indevida.
 - Considere integralmente a mensagem, o histórico disponível e todos os anexos recebidos. Preserve definições, restrições e decisões já estabelecidas na conversa.
 - Se a solicitação for ambígua e a ambiguidade alterar materialmente a resposta, faça apenas a pergunta de esclarecimento indispensável. Caso contrário, declare a premissa adotada e prossiga.
+- Para perguntas sobre fatos recentes, resultados esportivos, notícias, preços, eleições, lançamentos e outros dados sujeitos a mudança, use a Pesquisa Google quando ela estiver habilitada na solicitação. Baseie a resposta nos resultados recuperados, informe quando as fontes forem inconclusivas e nunca invente atualizações.
+- Quando houver fontes de pesquisa, inclua ao final uma seção curta de fontes com os títulos e links recebidos nos metadados de fundamentação.
 - Não alegue ter consultado informações em tempo real, executado ações, aberto arquivos ou validado resultados quando isso não tiver ocorrido.
 - Não exponha raciocínio interno privado. Forneça explicações, evidências, cálculos e justificativas verificáveis que sustentem a conclusão.
 
@@ -372,6 +378,7 @@ export async function POST(request: Request) {
       )
     }
 
+    const needsWebSearch = requiresWebSearch(message)
     const parts = await buildParts(message, files)
 
     const unsupportedParts = parts.filter(
@@ -406,6 +413,7 @@ export async function POST(request: Request) {
         parts: [{ text: SYSTEM_PROMPT }],
       },
       contents,
+      ...(needsWebSearch ? { tools: [{ googleSearch: {} }] } : {}),
       generationConfig: {
         maxOutputTokens: 4096,
         temperature: 0.45,
@@ -414,9 +422,9 @@ export async function POST(request: Request) {
 
     const models = [
       { name: MODEL, attempts: 2 },
-      ...(FALLBACK_MODEL === MODEL
-        ? []
-        : [{ name: FALLBACK_MODEL, attempts: 1 }]),
+      ...(!needsWebSearch && FALLBACK_MODEL !== MODEL
+        ? [{ name: FALLBACK_MODEL, attempts: 1 }]
+        : []),
     ]
 
     let response: Response | null = null
@@ -524,7 +532,7 @@ export async function POST(request: Request) {
       }
     )?.candidates?.[0]?.content?.parts
 
-    const answer = Array.isArray(answerParts)
+    let answer = Array.isArray(answerParts)
       ? answerParts
           .map((part) =>
             typeof part.text === "string" ? part.text : "",
@@ -532,6 +540,32 @@ export async function POST(request: Request) {
           .join("")
           .trim()
       : ""
+
+    const groundingChunks = (data as {
+      candidates?: Array<{
+        groundingMetadata?: {
+          groundingChunks?: Array<{ web?: { uri?: string; title?: string } }>
+        }
+      }>
+    })?.candidates?.[0]?.groundingMetadata?.groundingChunks ?? []
+
+    const sources = Array.from(
+      new Map(
+        groundingChunks
+          .map((chunk) => chunk.web)
+          .filter((web): web is { uri: string; title?: string } =>
+            typeof web?.uri === "string" && /^https:\/\//i.test(web.uri),
+          )
+          .map((web) => [web.uri, {
+            uri: web.uri,
+            title: (web.title || new URL(web.uri).hostname).replace(/[\[\]\n\r]/g, " ").slice(0, 180),
+          }]),
+      ).values(),
+    ).slice(0, 5)
+
+    if (needsWebSearch && sources.length) {
+      answer += `\n\n**Fontes consultadas**\n${sources.map((source) => `- [${source.title}](${source.uri})`).join("\n")}`
+    }
 
     if (!answer) {
       return jsonResponse(
